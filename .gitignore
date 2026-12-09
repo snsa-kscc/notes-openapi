@@ -1,0 +1,8 @@
+# Editor / OS noise anywhere in the repo
+.DS_Store
+.idea/
+*.swp
+# Local env files (api/ and web/ ignore their own build output and secrets)
+.env
+.env.*
+!.env.example

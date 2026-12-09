@@ -1,0 +1,15 @@
+# Bundler config and locally installed gems
+/.bundle
+/vendor/bundle
+
+# Secrets: decrypt config/credentials.yml.enc; never commit
+/config/*.key
+/.env*
+
+# Logs, temp files, SQLite databases (keep the empty folders)
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/storage/*
+!/storage/.keep

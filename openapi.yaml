@@ -1,0 +1,111 @@
+openapi: 3.0.3
+# The one contract. Rails validates requests and (in tests) responses against it;
+# the web app generates its typed client from it (`pnpm gen:api` in web/).
+info:
+  title: Notes API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /notes:
+    get:
+      operationId: listNotes
+      summary: List notes, newest first
+      responses:
+        "200":
+          description: Notes without their bodies
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/NoteSummary" }
+    post:
+      operationId: createNote
+      summary: Create a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewNote" }
+      responses:
+        "201":
+          description: The created note
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "422":
+          description: Validation failed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValidationError" }
+  /notes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: getNote
+      summary: Get one note
+      responses:
+        "200":
+          description: The note
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        "404":
+          description: No such note
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotFound" }
+    delete:
+      operationId: deleteNote
+      summary: Delete a note
+      responses:
+        "204": { description: Deleted }
+        "404":
+          description: No such note
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotFound" }
+components:
+  schemas:
+    NewNote:
+      type: object
+      additionalProperties: false
+      required: [title, body]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        body: { type: string, minLength: 1, maxLength: 100000 }
+    NoteSummary:
+      type: object
+      additionalProperties: false
+      required: [id, title, created_at]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        created_at: { type: string, format: date-time }
+    Note:
+      type: object
+      additionalProperties: false
+      required: [id, title, body, created_at]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        body: { type: string }
+        created_at: { type: string, format: date-time }
+    NotFound:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, enum: [not_found] }
+    ValidationError:
+      type: object
+      required: [error, details]
+      properties:
+        error: { type: string, enum: [validation_failed] }
+        details:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
